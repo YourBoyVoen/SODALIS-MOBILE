@@ -59,7 +59,9 @@ class MarketplaceLoan {
   final int? semester;
 
   int get remaining => (loan.amount - loan.fundedAmount).clamp(0, loan.amount);
-  bool get isOpen => loan.isPending && remaining > 0;
+  bool get isOpen =>
+      (loan.status == 'pending' || loan.status == 'approved_disburse') &&
+      remaining > 0;
   double get fundedRatio =>
       loan.amount > 0 ? (loan.fundedAmount / loan.amount).clamp(0.0, 1.0) : 0;
 

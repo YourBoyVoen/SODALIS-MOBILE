@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:myapp/core/supabase_config.dart';
+import 'package:myapp/features/investor/models/investor_models.dart';
 import 'package:myapp/features/investor/models/investor_loan_model.dart';
 
 class InvestorService {
@@ -11,6 +12,10 @@ class InvestorService {
   static const _loanColumns =
       'id,loan_code,major,amount,tenor_months,monthly_installment,'
       'purpose,status,ai_score';
+  static const _fundingLoanColumns =
+      'id,borrower_id,loan_code,borrower_name,major,amount,tenor_months,'
+      'monthly_interest_rate,interest_amount,total_amount,monthly_installment,'
+      'purpose,ai_score,status,funded_amount';
 
   SupabaseClient get _client {
     if (!SupabaseConfig.isConfigured) {
@@ -51,6 +56,22 @@ class InvestorService {
       throw StateError('Scored loan application was not found.');
     }
     return InvestorLoanModel.fromJson(row);
+  }
+
+  Future<MarketplaceLoan> getFundingLoan(String loanId) async {
+    await _requireInvestor();
+    final row = await _client
+        .from('loans')
+        .select(_fundingLoanColumns)
+        .eq('id', loanId)
+        .inFilter('status', ['pending', 'approved_disburse'])
+        .not('ai_score', 'is', null)
+        .maybeSingle();
+
+    if (row == null) {
+      throw StateError('Pinjaman ini sudah tidak membuka pendanaan.');
+    }
+    return MarketplaceLoan.fromJson(Map<String, dynamic>.from(row));
   }
 
   Future<void> _requireInvestor() async {

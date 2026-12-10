@@ -1,0 +1,11 @@
+services:
+  mobsf:
+    image: opensecurity/mobile-security-framework-mobsf:latest
+    container_name: sodalis-mobsf
+    ports:
+      - "8088:8000"
+    volumes:
+      - mobsf_data:/home/mobsf/.MobSF
+
+volumes:
+  mobsf_data:

@@ -155,7 +155,7 @@ BEGIN
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Pinjaman tidak ditemukan.';
     END IF;
-    IF v_loan.status <> 'pending' THEN
+    IF v_loan.status NOT IN ('pending', 'approved_disburse') THEN
         RAISE EXCEPTION 'Pinjaman ini sudah tidak membuka pendanaan.';
     END IF;
 

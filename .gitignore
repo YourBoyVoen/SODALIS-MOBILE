@@ -25,4 +25,29 @@
 /sodalis-security-audit/
 **/sodalis-security-audit/
 *.apk
+*.aab
+*.ipa
 *.har
+/IMPLEMENTASI-EVALUASI-DEPLOYMENT.md
+
+# Local tooling, platform builds, and temporary files
+**/local.properties
+**/.gradle/
+**/Pods/
+**/DerivedData/
+**/xcuserdata/
+**/*.xcuserstate
+**/*.xcarchive/
+**/*.dSYM/
+**/.idea/
+*.iml
+*.log
+*.tmp
+*.swp
+__pycache__/
+*.py[cod]
+
+# Keep the MobSF launcher config; ignore local audit outputs and reports.
+!/sodalis-security-audit/
+sodalis-security-audit/*
+!sodalis-security-audit/docker-compose.yml

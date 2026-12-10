@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:myapp/core/widgets/widgets.dart';
 import 'package:myapp/features/investor/models/investor_loan_model.dart';
 import 'package:myapp/features/investor/services/investor_service.dart';
+import 'package:myapp/features/investor/widgets/fund_loan_sheet.dart';
 import 'package:myapp/routes/app_router.dart';
 
 class LoanMarketplaceScreen extends StatefulWidget {
@@ -16,6 +17,7 @@ class LoanMarketplaceScreen extends StatefulWidget {
 class _LoanMarketplaceScreenState extends State<LoanMarketplaceScreen> {
   late Future<List<InvestorLoanModel>> _loans;
   String _query = '';
+  String? _fundingLoanId;
 
   @override
   void initState() {
@@ -27,6 +29,22 @@ class _LoanMarketplaceScreenState extends State<LoanMarketplaceScreen> {
     setState(() {
       _loans = InvestorService.instance.getMarketplaceLoans();
     });
+  }
+
+  Future<void> _fundLoan(InvestorLoanModel loan) async {
+    setState(() => _fundingLoanId = loan.id);
+    try {
+      final fundingLoan = await InvestorService.instance.getFundingLoan(
+        loan.id,
+      );
+      if (!mounted) return;
+      await showFundLoanSheet(context, fundingLoan);
+      if (mounted) _reload();
+    } catch (error) {
+      if (mounted) showInfo(context, 'Gagal membuka pendanaan: $error');
+    } finally {
+      if (mounted) setState(() => _fundingLoanId = null);
+    }
   }
 
   @override
@@ -102,9 +120,11 @@ class _LoanMarketplaceScreenState extends State<LoanMarketplaceScreen> {
                       for (final loan in listings) ...[
                         _ListingCard(
                           loan: loan,
+                          isFunding: _fundingLoanId == loan.id,
                           onViewDetails: () => context.push(
                             AppRoutes.investorScoreDetailPath(loan.id),
                           ),
+                          onFund: () => _fundLoan(loan),
                         ),
                         const SizedBox(height: 14),
                       ],
@@ -121,10 +141,17 @@ class _LoanMarketplaceScreenState extends State<LoanMarketplaceScreen> {
 }
 
 class _ListingCard extends StatelessWidget {
-  const _ListingCard({required this.loan, required this.onViewDetails});
+  const _ListingCard({
+    required this.loan,
+    required this.isFunding,
+    required this.onViewDetails,
+    required this.onFund,
+  });
 
   final InvestorLoanModel loan;
+  final bool isFunding;
   final VoidCallback onViewDetails;
+  final VoidCallback onFund;
 
   @override
   Widget build(BuildContext context) {
@@ -195,6 +222,13 @@ class _ListingCard extends StatelessWidget {
             trailingIcon: Icons.arrow_forward,
             height: 48,
             onPressed: onViewDetails,
+          ),
+          const SizedBox(height: 8),
+          AppButton(
+            label: isFunding ? 'Loading...' : 'Fund This Loan',
+            icon: Icons.handshake_outlined,
+            height: 48,
+            onPressed: isFunding ? null : onFund,
           ),
         ],
       ),
