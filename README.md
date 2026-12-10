@@ -18,6 +18,8 @@ This repository contains the SODALIS mobile app and its admin dashboard:
 - [`admin/`](./admin/): React/Vite admin dashboard and Express API backend.
   See [`admin/README.md`](./admin/README.md) and
   [`admin/backend/README.md`](./admin/backend/README.md).
+- [`SECURE-TESTING.md`](./SECURE-TESTING.md): secure testing scope, tools, and
+  workflow for this project.
 
 ## Requirements
 

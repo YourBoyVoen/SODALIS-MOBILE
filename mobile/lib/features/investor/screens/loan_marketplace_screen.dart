@@ -146,7 +146,9 @@ class _ListingCard extends StatelessWidget {
                   ],
                 ),
               ),
-              StatusChip.pending(loan.status.toUpperCase(), fontSize: 10),
+              loan.status == 'approved_disburse'
+                  ? const StatusChip.success('APPROVED', fontSize: 10)
+                  : StatusChip.pending(loan.status.toUpperCase(), fontSize: 10),
             ],
           ),
           const SizedBox(height: 12),

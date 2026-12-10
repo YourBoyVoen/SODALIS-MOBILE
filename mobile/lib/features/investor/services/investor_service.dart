@@ -27,7 +27,7 @@ class InvestorService {
     final rows = await _client
         .from('loans')
         .select(_loanColumns)
-        .eq('status', 'pending')
+        .inFilter('status', ['pending', 'approved_disburse'])
         .not('ai_score', 'is', null)
         .order('created_at', ascending: false);
 
